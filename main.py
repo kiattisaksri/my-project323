@@ -133,9 +133,11 @@ class WeatherWindow(QWidget):
         temperature_c = round(data["main"]["temp"] - 273.15)  # Convert from Kelvin to Celsius
         temperature_f = round((temperature_c * 9/5) + 32)  # Convert from Celsius to Fahrenheit
         self.temperature_label.setText(f"{temperature_c}°C / {temperature_f}°F")
+        print(data)
         weather_id = data["weather"][0]["id"]
         self.emoji_label.setText(self.weather_emoji(weather_id))
         weather_description = data["weather"][0]["description"].capitalize()
+        self.description_label.setStyleSheet("hsl:(339,82%, 50%)")
         self.description_label.setText(weather_description)
     @staticmethod
     def weather_emoji(weather_id):
