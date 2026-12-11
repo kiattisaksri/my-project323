@@ -65,6 +65,8 @@ class WeatherWindow(QWidget):
             }
             #description_label {
                 font-size: 24px;
+                color: hsl(339, 82%, 50%);
+
             }
             QLineEdit#city_input {
                 font-size: 45px;
@@ -137,7 +139,7 @@ class WeatherWindow(QWidget):
         weather_id = data["weather"][0]["id"]
         self.emoji_label.setText(self.weather_emoji(weather_id))
         weather_description = data["weather"][0]["description"].capitalize()
-        self.description_label.setStyleSheet("hsl:(339,82%, 50%)")
+       # self.description_label.setStyleSheet("hsl:(339,82%, 50%)")
         self.description_label.setText(weather_description)
     @staticmethod
     def weather_emoji(weather_id):
