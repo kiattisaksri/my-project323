@@ -153,53 +153,7 @@ class WeatherWindow(QWidget):
             return "🌞"
         return "☁️"
         
-'''
-        if not city:
-            self.description_label.setText("Please enter a city")
-            return
 
-        if not api_key:
-            self.description_label.setText("Set OPENWEATHER_API_KEY")
-            return
-
-        try:
-            response = requests.get(
-                "https://api.openweathermap.org/data/2.5/weather",
-                params={"q": city, "appid": api_key, "units": "metric"},
-                timeout=10,
-            )
-            response.raise_for_status()
-            data = response.json()
-            print(data)
-
-            temperature = round(data["main"]["temp"])
-            weather_id = data["weather"][0]["id"]
-            description = data["weather"][0]["description"].title()
-
-            self.temperature_label.setText(f"{temperature}°C")
-            self.description_label.setText(description)
-            #self.emoji_label.setText(self.weather_emoji(weather_id))
-        except requests.RequestException:
-            self.temperature_label.setText("--")
-            self.emoji_label.setText("❔")
-            self.description_label.setText("Weather unavailable")
-
-    @staticmethod
-    def weather_emoji(weather_id):
-        if 200 <= weather_id < 300:
-            return "⛈"
-        if 300 <= weather_id < 400:
-            return "🌦"
-        if 500 <= weather_id < 600:
-            return "🌧"
-        if 600 <= weather_id < 700:
-            return "❄"
-        if 700 <= weather_id < 800:
-            return "🌫"
-        if weather_id == 800:
-            return "🔆"
-        return "☁"
-'''
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
