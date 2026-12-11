@@ -95,10 +95,39 @@ class WeatherWindow(QWidget):
             data = response.json()
             if data["cod"]== 200:
                 self.display_weather(data)
-        except requests.exceptions.HTTPError:
+        except requests.exceptions.HTTPError as http_err:
             print(f"HTTP error occurred : {response.status_code} - {response.reason}")
-        except requests.exceptions.RequestException :
-            pass
+            match response.status_code:
+                case 400:
+                    print("Bad request. Please check the city name and try again.")
+                case 401:
+                    print("Unauthorized. Please check your API key.")
+                case 403:
+                    print("Forbidden. You do not have permission to access this resource.")
+                case 404:
+                    print("City not found. Please check the city name and try again.")
+                case 500:
+                    print("Internal server error. Please try again later.")
+                case 502:
+                    print("Bad gateway. Please try again later.")    
+                case 503:
+                    print("Service unavailable. Please try again later.")
+                case 504:
+                    print("Gateway timeout. Please try again later.")    
+                case _:
+                    print(f"An unexpected error occurred\n{http_err}. Please try again later.")
+
+
+        except requests.exceptions.ConnectionError: :        
+            print("Connection error occurred. Please check your internet connection.")
+        except requests.exceptions.Timeout:
+            print("Request timed out. Please try again later."):
+        except requests.exceptions.RequestException:
+            print("An error occurred while making the request.")                 
+        except requests.exceptions.TooManyRedirects:
+            print("Too many redirects.")    
+        except requests.exceptions.RequestException as e:
+            print(f"An error occurred while making the request: {e}")                 
 
                 
 
