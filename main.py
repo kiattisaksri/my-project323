@@ -13,9 +13,9 @@ class WeatherWindow(QWidget):
         self.city_label = QLabel("Enter a city to see its weather: ", self)
         self.city_input = QLineEdit(self)
         self.get_weather_button = QPushButton("Get weather", self)
-        self.temperature_label = QLabel("70°", self)
-        self.emoji_label = QLabel("🔆", self)
-        self.description_label = QLabel("Sunny", self)
+        self.temperature_label = QLabel(self)
+        self.emoji_label = QLabel(self)
+        self.description_label = QLabel(self)
         #self.status_label = QLabel("", self)
         self.initUI()
 
@@ -48,7 +48,7 @@ class WeatherWindow(QWidget):
                 font-size: 18px;
             }
             #city_label {
-                font-size: 50px;
+                font-size: 45px;
                 font-weight: bold;
             }
             #city_input {
@@ -56,7 +56,7 @@ class WeatherWindow(QWidget):
                 padding: 4px;
             }
             #temperature_label {
-                font-size: 48px;
+                font-size: 40px;
                 font-weight: bold;
             }
             #emoji_label {
@@ -67,7 +67,7 @@ class WeatherWindow(QWidget):
                 font-size: 24px;
             }
             QLineEdit#city_input {
-                font-size: 30px;
+                font-size: 45px;
                 font-weight: bold;
             }
             QPushButton {
@@ -84,58 +84,74 @@ class WeatherWindow(QWidget):
     def get_weather(self):
         api_key ="eb933aaa7e6b509a8ed253660266fa10"
         city = self.city_input.text()
-        url=f"https://api.openweathermap.org/data/2.5/weather?q={city}&appid={api_key}"
-        #city = self.city_input.text().strip()
-        #api_key = os.getenv("eb933aaa7e6b509a8ed253660266fa10")
-        
-        #print(data)
+        url=f"https://api.openweathermap.org/data/2.5/weather?q={city}&appid={api_key}"        
         try:
             response = requests.get(url)
             response.raise_for_status()
             data = response.json()
             if data["cod"]== 200:
+                
                 self.display_weather(data)
         except requests.exceptions.HTTPError as http_err:
-            print(f"HTTP error occurred : {response.status_code} - {response.reason}")
+            #print(f"HTTP error occurred : {response.status_code} - {response.reason}")
             match response.status_code:
                 case 400:
-                    print("Bad request. Please check the city name and try again.")
+                    self.display_error("Bad request:\n Please check the city name and try again")
                 case 401:
-                    print("Unauthorized. Please check your API key.")
+                    self.display_error("Unauthorized:\n Please check your API key.")
                 case 403:
-                    print("Forbidden. You do not have permission to access this resource.")
+                    self.display_error("Forbidden:\n You do not have permission to access this resource.")
                 case 404:
-                    print("City not found. Please check the city name and try again.")
+                    self.display_error("City not found:\n Please check the city name and try again.")
                 case 500:
-                    print("Internal server error. Please try again later.")
+                    self.display_error("Internal server error:\n Please try again later.")
                 case 502:
-                    print("Bad gateway. Please try again later.")    
+                    self.display_error("Bad gateway:\n Please try again later.")    
                 case 503:
-                    print("Service unavailable. Please try again later.")
+                    self.display_error("Service unavailable:\n Please try again later.")
                 case 504:
-                    print("Gateway timeout. Please try again later.")    
+                    self.display_error("Gateway timeout:\n Please try again later.")    
                 case _:
-                    print(f"An unexpected error occurred\n{http_err}. Please try again later.")
+                    self.display_error(f"An unexpected error occurred\n{http_err}. Please try again later.")
 
 
-        except requests.exceptions.ConnectionError: :        
-            print("Connection error occurred. Please check your internet connection.")
+        except requests.exceptions.ConnectionError:         
+            self.display_error("Connection error:\n Please check your internet connection.")
         except requests.exceptions.Timeout:
-            print("Request timed out. Please try again later."):
-        except requests.exceptions.RequestException:
-            print("An error occurred while making the request.")                 
+            self.display_error("Request timed out: Please try again later.")                      
         except requests.exceptions.TooManyRedirects:
-            print("Too many redirects.")    
+            self.display_error("Too many redirects:\n Check th URL.")    
         except requests.exceptions.RequestException as e:
-            print(f"An error occurred while making the request: {e}")                 
+            self.display_error(f"Request Error:\n while making the request: {e}")                 
 
-                
+    def display_error(self, message):
+        self.temperature_label.setText(message) 
+        self.emoji_label.clear()
+        self.description_label.clear()   
 
-    def display_weather(data):
-        temperature = round(data["main"]["temp"])
+    def display_weather(self, data):
+        temperature_c = round(data["main"]["temp"] - 273.15)  # Convert from Kelvin to Celsius
+        temperature_f = round((temperature_c * 9/5) + 32)  # Convert from Celsius to Fahrenheit
+        self.temperature_label.setText(f"{temperature_c}°C / {temperature_f}°F")
         weather_id = data["weather"][0]["id"]
-        description = data["weather"][0]["description"].title()
-
+        self.emoji_label.setText(self.weather_emoji(weather_id))
+        weather_description = data["weather"][0]["description"].capitalize()
+        self.description_label.setText(weather_description)
+    @staticmethod
+    def weather_emoji(weather_id):
+        if 200 <= weather_id < 300:
+            return "🌩️"
+        if 300 <= weather_id < 400:
+            return "🌧️"
+        if 500 <= weather_id < 600:
+            return "🌦️"
+        if 600 <= weather_id < 700:
+            return "🌨️"
+        if 700 <= weather_id < 800:
+            return "🌀"
+        if weather_id == 800:
+            return "🌞"
+        return "☁️"
         
 '''
         if not city:
